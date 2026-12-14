@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AsistenciaController;
+
+Route::inertia('/', 'Welcome')->name('home');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+});
+
+require __DIR__.'/settings.php';
+
+use App\Http\Controllers\ViajeController;
+use App\Http\Controllers\ExcursionController;
+
+Route::middleware(['auth'])->group(function () {
+    // Viajes
+    Route::get('viajes', [ViajeController::class, 'index'])->name('viajes.index');
+    Route::post('viajes', [ViajeController::class, 'store'])->name('viajes.store');
+    Route::post('viajes/unirse', [ViajeController::class, 'unirse'])->name('viajes.unirse');
+    Route::get('viajes/{viaje}', [ViajeController::class, 'show'])->name('viajes.show');
+
+    // Excursiones
+    Route::post('viajes/{viaje}/excursiones', [ExcursionController::class, 'store'])->name('excursiones.store');
+    Route::post('excursiones/{excursion}/apuntarse', [ExcursionController::class, 'apuntarse'])->name('excursiones.apuntarse');
+    Route::post('excursiones/{excursion}/responder', [ExcursionController::class, 'responder'])->name('excursiones.responder');
+
+    // NUEVAS: pantalla de la excursión, paradas y avisos
+    Route::get('excursiones/{excursion}', [ExcursionController::class, 'show'])->name('excursiones.show');
+    Route::post('excursiones/{excursion}/paradas', [ExcursionController::class, 'agregarParada'])->name('paradas.store');
+    Route::delete('paradas/{parada}', [ExcursionController::class, 'eliminarParada'])->name('paradas.destroy');
+    Route::post('excursiones/{excursion}/avisos', [ExcursionController::class, 'enviarAviso'])->name('avisos.store');
+
+// Pasar lista
+    Route::get('paradas/{parada}/lista', [AsistenciaController::class, 'show'])->name('asistencia.show');
+    Route::post('paradas/{parada}/asistencia', [AsistenciaController::class, 'marcar'])->name('asistencia.marcar');
+    Route::post('paradas/{parada}/asistencia/todos', [AsistenciaController::class, 'marcarTodos'])->name('asistencia.todos');
+});
