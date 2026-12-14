@@ -1,18 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AsistenciaController;
+use App\Http\Controllers\ExcursionController;
+use App\Http\Controllers\InicioController;
+use App\Http\Controllers\ViajeController;
+use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    // Inicio
+    Route::get('dashboard', InicioController::class)->name('dashboard');
 });
 
 require __DIR__.'/settings.php';
-
-use App\Http\Controllers\ViajeController;
-use App\Http\Controllers\ExcursionController;
 
 Route::middleware(['auth'])->group(function () {
     // Viajes
@@ -26,13 +27,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('excursiones/{excursion}/apuntarse', [ExcursionController::class, 'apuntarse'])->name('excursiones.apuntarse');
     Route::post('excursiones/{excursion}/responder', [ExcursionController::class, 'responder'])->name('excursiones.responder');
 
-    // NUEVAS: pantalla de la excursión, paradas y avisos
+    // Pantalla de la excursión, paradas y avisos
     Route::get('excursiones/{excursion}', [ExcursionController::class, 'show'])->name('excursiones.show');
     Route::post('excursiones/{excursion}/paradas', [ExcursionController::class, 'agregarParada'])->name('paradas.store');
     Route::delete('paradas/{parada}', [ExcursionController::class, 'eliminarParada'])->name('paradas.destroy');
     Route::post('excursiones/{excursion}/avisos', [ExcursionController::class, 'enviarAviso'])->name('avisos.store');
 
-// Pasar lista
+    // Pasar lista
     Route::get('paradas/{parada}/lista', [AsistenciaController::class, 'show'])->name('asistencia.show');
     Route::post('paradas/{parada}/asistencia', [AsistenciaController::class, 'marcar'])->name('asistencia.marcar');
     Route::post('paradas/{parada}/asistencia/todos', [AsistenciaController::class, 'marcarTodos'])->name('asistencia.todos');
