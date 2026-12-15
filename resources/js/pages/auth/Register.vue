@@ -2,6 +2,7 @@
 // Pantalla de crear cuenta: ilustración a pantalla completa y formulario en tarjeta translúcida
 import FondoViaje from '@/components/FondoViaje.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { onMounted, onUnmounted } from 'vue';
 
 const form = useForm({
     name: '',
@@ -15,6 +16,10 @@ function registrarse() {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 }
+
+// Pantalla fija: sin scroll ni efecto rebote mientras se está aquí
+onMounted(() => document.documentElement.classList.add('sin-scroll'));
+onUnmounted(() => document.documentElement.classList.remove('sin-scroll'));
 </script>
 
 <template>
@@ -25,10 +30,10 @@ function registrarse() {
         />
     </Head>
 
-    <div class="auth-viajes relative h-svh overflow-hidden text-[#3A2E26]">
+    <div class="auth-viajes fixed inset-0 overflow-hidden overscroll-none text-[#3A2E26]">
         <FondoViaje />
 
-        <div class="relative mx-auto flex h-full w-full max-w-md flex-col justify-between gap-4 overflow-y-auto px-5 pt-[max(env(safe-area-inset-top),2.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+        <div class="relative mx-auto flex h-full w-full max-w-md flex-col justify-end gap-5 px-5 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
             <!-- Logo y título (sobre el cielo) -->
             <div class="flex flex-col gap-1.5">
                 <span class="flex size-11 items-center justify-center rounded-2xl bg-teal-700 shadow-sm" aria-hidden="true">
@@ -87,6 +92,12 @@ function registrarse() {
 </template>
 
 <style>
+html.sin-scroll,
+html.sin-scroll body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    height: 100%;
+}
 .auth-viajes {
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
