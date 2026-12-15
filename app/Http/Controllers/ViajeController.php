@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Excursion;
+use App\Models\Foto;
+use App\Models\Gasto;
+use App\Models\Mensaje;
 use App\Models\Viaje;
 use App\Services\Notificador;
 use Illuminate\Http\Request;
@@ -48,8 +51,12 @@ class ViajeController extends Controller
 
         $miembros = $viaje->miembros()
             ->orderBy('name')
-            ->get(['users.id', 'users.name'])
-            ->map(fn ($m) => ['id' => $m->id, 'name' => $m->name]);
+            ->get(['users.id', 'users.name', 'users.avatar'])
+            ->map(fn ($m) => [
+                'id' => $m->id,
+                'name' => $m->name,
+                'avatar' => $m->avatar ? '/storage/' . $m->avatar : null,
+            ]);
 
         // Veo las abiertas, las que guío y aquellas en las que participo o estoy invitado
         $excursiones = $viaje->excursiones()
@@ -68,6 +75,10 @@ class ViajeController extends Controller
                 'id' => $e->id,
                 'titulo' => $e->titulo,
                 'fecha' => $e->fecha->format('d/m/Y H:i'),
+                // Para el bloque de fecha: "03" / "JUL" y la hora aparte
+                'dia' => $e->fecha->format('d'),
+                'mes' => mb_strtoupper(rtrim($e->fecha->locale('es')->isoFormat('MMM'), '.')),
+                'hora' => $e->fecha->format('H:i'),
                 'punto_encuentro' => $e->punto_encuentro,
                 'visibilidad' => $e->visibilidad,
                 'guia' => $e->guia->name,
@@ -75,6 +86,13 @@ class ViajeController extends Controller
                 // null si no participo; si no: invitado, aceptado o rechazado
                 'mi_estado' => $e->participantes->first()?->pivot->estado,
             ]);
+
+        // Mi saldo en los gastos (en céntimos) = lo que he pagado - lo que me toca
+        $pagado = Gasto::where('viaje_id', $viaje->id)->where('pagado_por', $user->id)->sum('importe_centimos');
+        $meToca = DB::table('gasto_participantes')
+            ->where('viaje_id', $viaje->id)
+            ->where('user_id', $user->id)
+            ->sum('parte_centimos');
 
         return Inertia::render('viajes/Show', [
             'viaje' => [
@@ -87,6 +105,9 @@ class ViajeController extends Controller
             ],
             'miembros' => $miembros,
             'excursiones' => $excursiones,
+            'num_mensajes' => Mensaje::where('viaje_id', $viaje->id)->count(),
+            'num_fotos' => Foto::where('viaje_id', $viaje->id)->count(),
+            'mi_saldo' => (int) $pagado - (int) $meToca,
             'yo' => $user->id,
         ]);
     }
