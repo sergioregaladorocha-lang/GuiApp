@@ -115,11 +115,11 @@ async function cambiar() {
 <template>
     <div
         v-if="estado !== 'cargando' && estado !== 'no-soportado' && !(ocultarSiActivado && estado === 'activado')"
-        class="flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 dark:bg-neutral-900"
+        class="flex items-center gap-3 rounded-3xl bg-white px-4 py-3 shadow-[0_6px_20px_rgba(60,40,20,.06)] dark:bg-neutral-900"
     >
         <span
             class="flex size-9 shrink-0 items-center justify-center rounded-full"
-            :class="activado ? 'bg-teal-700 text-white' : 'bg-teal-50 text-teal-700'"
+            :class="activado ? 'bg-teal-700 text-white' : 'bg-[#FFF1C9] text-[#8A6400]'"
             aria-hidden="true"
         >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -129,8 +129,8 @@ async function cambiar() {
         </span>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <span id="titulo-notificaciones" class="font-semibold">Notificaciones</span>
-            <span class="text-sm text-neutral-500">{{ subtitulo }}</span>
+            <span id="titulo-notificaciones" class="font-extrabold">Notificaciones</span>
+            <span class="text-sm text-[#6B5B4E] dark:text-neutral-400">{{ subtitulo }}</span>
         </div>
 
         <!-- Interruptor on/off -->
@@ -142,7 +142,7 @@ async function cambiar() {
             :disabled="!sePuedeCambiar || trabajando"
             @click="cambiar"
             class="relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50"
-            :class="activado ? 'bg-teal-700' : 'bg-neutral-300 dark:bg-neutral-700'"
+            :class="activado ? 'bg-teal-700' : 'bg-[#E6D9C9] dark:bg-neutral-700'"
         >
             <span
                 class="absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform"

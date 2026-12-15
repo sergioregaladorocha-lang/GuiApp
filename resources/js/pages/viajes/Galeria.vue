@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Galería de fotos del viaje
+import PaisajeCabecera from '@/components/PaisajeCabecera.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
@@ -40,9 +41,7 @@ async function reducir(archivo: File, maximo: number, calidad: number): Promise<
         lienzo.width = Math.round(imagen.naturalWidth * escala);
         lienzo.height = Math.round(imagen.naturalHeight * escala);
         lienzo.getContext('2d')!.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-        return await new Promise((ok, mal) =>
-            lienzo.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo procesar'))), 'image/jpeg', calidad),
-        );
+        return await new Promise((ok, mal) => lienzo.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo procesar'))), 'image/jpeg', calidad));
     } finally {
         URL.revokeObjectURL(url);
     }
@@ -146,51 +145,60 @@ function borrar(foto: Foto) {
     <Head :title="`Fotos · ${viaje.titulo}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-xl flex-col gap-4 p-4">
-            <!-- Cabecera -->
-            <div class="flex items-end justify-between gap-2">
-                <div>
-                    <Link :href="`/viajes/${viaje.id}`" class="text-sm font-medium text-teal-700">‹ {{ viaje.titulo }}</Link>
-                    <h1 class="text-2xl font-semibold">Fotos del viaje</h1>
+        <div class="relative">
+            <PaisajeCabecera :alto="200" />
+            <div class="relative mx-auto flex w-full max-w-xl flex-col gap-4 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+2.5rem)]">
+                <!-- Cabecera -->
+                <div class="flex items-end justify-between gap-2">
+                    <div>
+                        <Link
+                            :href="`/viajes/${viaje.id}`"
+                            class="mb-1 inline-flex h-10 items-center self-start rounded-full bg-white/80 px-4 text-sm font-bold dark:bg-neutral-900/80"
+                            >‹ {{ viaje.titulo }}</Link
+                        >
+                        <h1 class="text-2xl font-bold">Fotos del viaje</h1>
+                    </div>
+                    <span class="shrink-0 text-sm text-[#6B5B4E] dark:text-neutral-400">{{ fotos.length }} fotos</span>
                 </div>
-                <span class="shrink-0 text-sm text-neutral-500">{{ fotos.length }} fotos</span>
-            </div>
 
-            <!-- Subir -->
-            <label
-                class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-700 font-semibold text-white"
-                :class="subiendo ? 'pointer-events-none opacity-60' : ''"
-            >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                </svg>
-                {{ subiendo ? progreso : 'Subir fotos' }}
-                <input
-                    ref="selector"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    class="sr-only"
-                    :disabled="subiendo"
-                    @change="alElegirFotos"
-                />
-            </label>
-            <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
-
-            <!-- Cuadrícula -->
-            <p v-if="fotos.length === 0" class="py-10 text-center text-neutral-500">
-                Aún no hay fotos. ¡Sube las primeras del viaje!
-            </p>
-            <div v-else class="grid grid-cols-3 gap-1">
-                <button
-                    v-for="(f, i) in fotos"
-                    :key="f.id"
-                    @click="abrir(i)"
-                    class="aspect-square overflow-hidden rounded-md bg-neutral-200"
-                    :aria-label="`Ver foto de ${f.autor}`"
+                <!-- Subir -->
+                <label
+                    class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-teal-700 font-bold text-white"
+                    :class="subiendo ? 'pointer-events-none opacity-60' : ''"
                 >
-                    <img :src="f.miniatura" alt="" loading="lazy" class="h-full w-full object-cover" />
-                </button>
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    {{ subiendo ? progreso : 'Subir fotos' }}
+                    <input ref="selector" type="file" accept="image/*" multiple class="sr-only" :disabled="subiendo" @change="alElegirFotos" />
+                </label>
+                <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
+
+                <!-- Cuadrícula -->
+                <p v-if="fotos.length === 0" class="py-10 text-center text-[#6B5B4E] dark:text-neutral-400">
+                    Aún no hay fotos. ¡Sube las primeras del viaje!
+                </p>
+                <div v-else class="grid grid-cols-3 gap-1.5">
+                    <button
+                        v-for="(f, i) in fotos"
+                        :key="f.id"
+                        @click="abrir(i)"
+                        class="aspect-square overflow-hidden rounded-xl bg-[#F4ECE2]"
+                        :aria-label="`Ver foto de ${f.autor}`"
+                    >
+                        <img :src="f.miniatura" alt="" loading="lazy" class="h-full w-full object-cover" />
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -206,11 +214,20 @@ function borrar(foto: Foto) {
         >
             <div class="flex items-center justify-between gap-2 px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-2">
                 <div class="min-w-0">
-                    <p class="truncate font-semibold">{{ fotoAbierta.autor }}</p>
+                    <p class="truncate font-bold">{{ fotoAbierta.autor }}</p>
                     <p class="text-sm text-white/70">{{ fotoAbierta.fecha }} · {{ abierta! + 1 }} de {{ fotos.length }}</p>
                 </div>
                 <button @click="cerrar" aria-label="Cerrar" class="flex size-11 items-center justify-center rounded-full bg-white/10">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
                         <path d="M18 6 6 18M6 6l12 12" />
                     </svg>
                 </button>
@@ -237,8 +254,8 @@ function borrar(foto: Foto) {
             </div>
 
             <div class="flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
-                <a :href="fotoAbierta.url" download class="flex min-h-11 items-center text-sm font-medium text-white/90">Descargar</a>
-                <button v-if="fotoAbierta.puedo_borrar" @click="borrar(fotoAbierta)" class="min-h-11 text-sm font-medium text-red-300">
+                <a :href="fotoAbierta.url" download class="flex min-h-11 items-center text-sm font-semibold text-white/90">Descargar</a>
+                <button v-if="fotoAbierta.puedo_borrar" @click="borrar(fotoAbierta)" class="min-h-11 text-sm font-semibold text-red-300">
                     Borrar
                 </button>
             </div>

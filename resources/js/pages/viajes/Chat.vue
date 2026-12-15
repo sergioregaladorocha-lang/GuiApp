@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Chat del viaje: se actualiza cada 4 segundos mientras está abierto
+import PaisajeCabecera from '@/components/PaisajeCabecera.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
@@ -139,62 +140,71 @@ onUnmounted(() => {
     <Head :title="`Chat · ${viaje.titulo}`" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-xl flex-col gap-3 p-4">
-            <!-- Cabecera -->
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <Link :href="`/viajes/${viaje.id}`" class="text-sm font-medium text-teal-700">‹ {{ viaje.titulo }}</Link>
-                    <h1 class="text-2xl font-semibold">Chat del grupo</h1>
+        <div class="relative">
+            <PaisajeCabecera :alto="170" />
+            <div class="relative mx-auto flex w-full max-w-xl flex-col gap-3 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+2.5rem)]">
+                <!-- Cabecera -->
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <Link
+                            :href="`/viajes/${viaje.id}`"
+                            class="mb-1 inline-flex h-10 items-center self-start rounded-full bg-white/80 px-4 text-sm font-bold dark:bg-neutral-900/80"
+                            >‹ {{ viaje.titulo }}</Link
+                        >
+                        <h1 class="text-2xl font-bold">Chat del grupo</h1>
+                    </div>
+                    <span class="shrink-0 text-sm text-[#6B5B4E] dark:text-neutral-400">{{ num_miembros }} miembros</span>
                 </div>
-                <span class="shrink-0 text-sm text-neutral-500">{{ num_miembros }} miembros</span>
+
+                <!-- Mensajes -->
+                <p v-if="lista.length === 0" class="py-10 text-center text-[#6B5B4E] dark:text-neutral-400">
+                    Todavía no hay mensajes. ¡Escribe el primero!
+                </p>
+
+                <ul class="flex flex-col gap-1 pb-24" aria-live="polite">
+                    <li v-for="(m, i) in lista" :key="m.id" class="flex flex-col">
+                        <p v-if="cambiaDia(i)" class="my-3 text-center text-xs font-semibold text-[#6B5B4E] dark:text-neutral-400">{{ m.dia }}</p>
+
+                        <!-- Mensaje mío -->
+                        <div v-if="m.user_id === yo" class="flex justify-end" :class="primeroDeRacha(i) ? 'mt-2' : ''">
+                            <div class="max-w-[80%] rounded-3xl rounded-br-md bg-teal-700 px-3 py-2 text-white">
+                                <p class="break-words whitespace-pre-line">{{ m.texto }}</p>
+                                <p class="mt-0.5 text-right text-[11px] text-teal-100">{{ m.hora }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje de otra persona -->
+                        <div v-else class="flex items-end gap-2" :class="primeroDeRacha(i) ? 'mt-2' : ''">
+                            <div class="w-8 shrink-0">
+                                <template v-if="primeroDeRacha(i)">
+                                    <img v-if="m.avatar" :src="m.avatar" alt="" class="size-8 rounded-full object-cover" />
+                                    <span
+                                        v-else
+                                        class="flex size-8 items-center justify-center rounded-full bg-[#DCEFE3] text-sm font-bold text-[#0A4A3B]"
+                                        aria-hidden="true"
+                                    >
+                                        {{ m.nombre.charAt(0) }}
+                                    </span>
+                                </template>
+                            </div>
+                            <div
+                                class="max-w-[80%] rounded-3xl rounded-bl-md bg-white shadow-[0_4px_14px_rgba(60,40,20,.06)] px-3 py-2 dark:bg-neutral-900"
+                            >
+                                <p v-if="primeroDeRacha(i)" class="text-xs font-bold text-teal-700">{{ m.nombre }}</p>
+                                <p class="break-words whitespace-pre-line">{{ m.texto }}</p>
+                                <p class="mt-0.5 text-right text-[11px] text-[#6B5B4E] dark:text-neutral-400">{{ m.hora }}</p>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
             </div>
-
-            <!-- Mensajes -->
-            <p v-if="lista.length === 0" class="py-10 text-center text-neutral-500">
-                Todavía no hay mensajes. ¡Escribe el primero!
-            </p>
-
-            <ul class="flex flex-col gap-1 pb-24" aria-live="polite">
-                <li v-for="(m, i) in lista" :key="m.id" class="flex flex-col">
-                    <p v-if="cambiaDia(i)" class="my-3 text-center text-xs font-medium text-neutral-500">{{ m.dia }}</p>
-
-                    <!-- Mensaje mío -->
-                    <div v-if="m.user_id === yo" class="flex justify-end" :class="primeroDeRacha(i) ? 'mt-2' : ''">
-                        <div class="max-w-[80%] rounded-2xl rounded-br-md bg-teal-700 px-3 py-2 text-white">
-                            <p class="break-words whitespace-pre-line">{{ m.texto }}</p>
-                            <p class="mt-0.5 text-right text-[11px] text-teal-100">{{ m.hora }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Mensaje de otra persona -->
-                    <div v-else class="flex items-end gap-2" :class="primeroDeRacha(i) ? 'mt-2' : ''">
-                        <div class="w-8 shrink-0">
-                            <template v-if="primeroDeRacha(i)">
-                                <img v-if="m.avatar" :src="m.avatar" alt="" class="size-8 rounded-full object-cover" />
-                                <span
-                                    v-else
-                                    class="flex size-8 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-800"
-                                    aria-hidden="true"
-                                >
-                                    {{ m.nombre.charAt(0) }}
-                                </span>
-                            </template>
-                        </div>
-                        <div class="max-w-[80%] rounded-2xl rounded-bl-md border bg-white px-3 py-2 dark:bg-neutral-900">
-                            <p v-if="primeroDeRacha(i)" class="text-xs font-semibold text-teal-700">{{ m.nombre }}</p>
-                            <p class="break-words whitespace-pre-line">{{ m.texto }}</p>
-                            <p class="mt-0.5 text-right text-[11px] text-neutral-500">{{ m.hora }}</p>
-                        </div>
-                    </div>
-                </li>
-            </ul>
         </div>
 
         <!-- Caja de escribir: fija justo encima de la barra de navegación -->
-        <div class="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 px-4">
+        <div class="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 px-4">
             <form
                 @submit.prevent="enviar"
-                class="mx-auto flex max-w-xl items-end gap-2 rounded-2xl border bg-white p-2 shadow-sm dark:bg-neutral-900"
+                class="mx-auto flex max-w-xl items-end gap-2 rounded-3xl bg-white p-2 shadow-[0_10px_30px_rgba(60,40,20,.14)] dark:bg-neutral-900"
             >
                 <label for="mensaje" class="sr-only">Escribe un mensaje</label>
                 <textarea
@@ -210,9 +220,19 @@ onUnmounted(() => {
                     type="submit"
                     :disabled="enviando || !texto.trim()"
                     aria-label="Enviar mensaje"
-                    class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white disabled:opacity-40"
+                    class="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white disabled:opacity-40"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
                         <path d="M22 2 11 13" />
                         <path d="M22 2 15 22 11 13 2 9z" />
                     </svg>
