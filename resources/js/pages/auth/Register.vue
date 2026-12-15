@@ -1,114 +1,118 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
-import { store } from '@/routes/register';
+// Pantalla de crear cuenta con el diseño de la app de viajes
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-defineProps<{
-    passwordRules: string;
-}>();
-
-defineOptions({
-    layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
-    },
+const form = useForm({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
 });
+
+function registrarse() {
+    form.post('/register', {
+        onFinish: () => form.reset('password', 'password_confirmation'),
+    });
+}
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head title="Crear cuenta">
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+        />
+    </Head>
 
-    <Form
-        v-bind="store.form()"
-        :reset-on-success="['password', 'password_confirmation']"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-    >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
-                />
-                <InputError :message="errors.name" />
+    <div class="auth-viajes min-h-svh bg-[#F6F7F5] text-[#15201C] dark:bg-neutral-950 dark:text-neutral-100">
+        <div class="mx-auto flex min-h-svh w-full max-w-md flex-col gap-4 px-5 pt-16 pb-8">
+            <!-- Logo y título -->
+            <div class="flex flex-col gap-2 pb-2">
+                <span class="flex size-12 items-center justify-center rounded-2xl bg-teal-700" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 20l6-14 4 8 3-4 5 10z" />
+                    </svg>
+                </span>
+                <h1 class="titulo text-3xl font-semibold">Crea tu cuenta</h1>
+                <p class="text-[15px] text-[#55625D] dark:text-neutral-400">Para unirte a viajes y organizar excursiones.</p>
             </div>
 
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
+            <form @submit.prevent="registrarse" class="flex flex-col gap-4">
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Nombre
+                    <input
+                        v-model="form.name"
+                        type="text"
+                        autocomplete="name"
+                        required
+                        autofocus
+                        placeholder="Tu nombre"
+                        class="h-12 rounded-xl border border-[#C9D1CD] bg-white px-4 text-[15px] font-normal dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                </label>
+                <p v-if="form.errors.name" class="-mt-2 text-sm text-red-700">{{ form.errors.name }}</p>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Correo electrónico
+                    <input
+                        v-model="form.email"
+                        type="email"
+                        autocomplete="email"
+                        required
+                        placeholder="nombre@correo.com"
+                        class="h-12 rounded-xl border border-[#C9D1CD] bg-white px-4 text-[15px] font-normal dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                </label>
+                <p v-if="form.errors.email" class="-mt-2 text-sm text-red-700">{{ form.errors.email }}</p>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Contraseña
+                    <input
+                        v-model="form.password"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        placeholder="Mínimo 8 caracteres"
+                        class="h-12 rounded-xl border border-[#C9D1CD] bg-white px-4 text-[15px] font-normal dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                </label>
+                <p v-if="form.errors.password" class="-mt-2 text-sm text-red-700">{{ form.errors.password }}</p>
 
-            <Button
-                type="submit"
-                class="mt-2 w-full"
-                tabindex="5"
-                :disabled="processing"
-                data-test="register-user-button"
-            >
-                <Spinner v-if="processing" />
-                Create account
-            </Button>
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Repite la contraseña
+                    <input
+                        v-model="form.password_confirmation"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        class="h-12 rounded-xl border border-[#C9D1CD] bg-white px-4 text-[15px] font-normal dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                </label>
+
+                <button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="mt-2 h-13 rounded-2xl bg-teal-700 text-base font-semibold text-white disabled:opacity-50"
+                >
+                    {{ form.processing ? 'Creando cuenta…' : 'Crear cuenta' }}
+                </button>
+            </form>
+
+            <div class="flex-1"></div>
+
+            <p class="text-center text-sm text-[#55625D] dark:text-neutral-400">
+                ¿Ya tienes cuenta?
+                <Link href="/login" class="font-semibold text-teal-700">Inicia sesión</Link>
+            </p>
         </div>
-
-        <div class="text-center text-sm text-muted-foreground">
-            Already have an account?
-            <TextLink
-                :href="login()"
-                class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
-            >
-        </div>
-    </Form>
+    </div>
 </template>
+
+<style>
+.auth-viajes {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+.auth-viajes .titulo {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+</style>
