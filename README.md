@@ -13,6 +13,10 @@
   <a href="https://sergiolrr.alwaysdata.net">🌐 Ver la app publicada</a>
 </p>
 
+<p align="center">
+  🔑 <strong>Pruébala con la cuenta de demo:</strong> <code>demo@guiapp.com</code> · <code>demo1234</code>
+</p>
+
 ---
 
 ## 📖 ¿Qué es GuiApp?
@@ -20,6 +24,18 @@
 GuiApp nace de una idea sencilla: cuando un grupo de amigos viaja junto, no siempre hay un único guía. A veces uno conoce bien una zona, otro ha organizado una ruta, otro sabe dónde comer…
 
 En GuiApp, **cualquier miembro de un viaje puede crear una excursión y convertirse en su guía**. Desde la app puede invitar al resto, marcar las paradas en un mapa, enviar avisos al grupo y pasar lista en cada parada.
+
+## 🔑 Cuenta de demo
+
+Para probar la app sin registrarte, entra en [sergiolrr.alwaysdata.net](https://sergiolrr.alwaysdata.net) con:
+
+| Email | Contraseña |
+|---|---|
+| `demo@guiapp.com` | `demo1234` |
+
+Encontrarás el viaje **"Escapada a Lisboa"** ya preparado con cinco miembros, chat, gastos repartidos y tres excursiones con sus paradas en el mapa: una que guías tú, otra en la que te han invitado y tienes que responder, y otra en la que ya estás apuntado.
+
+Puedes crear excursiones, escribir en el chat o añadir gastos con total libertad. Lo único bloqueado son los cambios en la propia cuenta (contraseña, email, borrarla…), para que siga funcionando para el siguiente visitante.
 
 ## 📱 Capturas
 
@@ -245,7 +261,10 @@ VAPID_PRIVATE_KEY=...
 php artisan migrate
 php artisan storage:link
 
-# 5. Arrancar
+# 5. (Opcional) Cargar la cuenta de demo con datos de ejemplo
+php artisan db:seed --class=DemoSeeder
+
+# 6. Arrancar
 composer run dev
 ```
 
@@ -270,6 +289,12 @@ php artisan migrate --force
 php artisan config:cache
 ```
 
+Para dejar la cuenta de demo como nueva (borra lo que hayan añadido los visitantes y vuelve a crear los datos de ejemplo):
+
+```bash
+php artisan db:seed --class=DemoSeeder --force
+```
+
 ## 📂 Estructura principal
 
 ```
@@ -278,6 +303,7 @@ app/
 ├── Models/             # Viaje, Excursion, Parada, Asistencia, Aviso, Mensaje, Foto, Gasto…
 └── Services/           # Notificador (envío de notificaciones push)
 database/migrations/    # Estructura de la base de datos
+database/seeders/       # DemoSeeder: cuenta de demo con datos de ejemplo
 resources/js/
 ├── components/         # Mapa, paisaje de cabecera, fondo del login, interruptor de notificaciones
 ├── layouts/            # Diseño con barra de navegación flotante
@@ -294,7 +320,7 @@ lang/es/                # Traducciones al español
 
 - Recordatorio automático por notificación antes de cada excursión.
 - Botones "Llego tarde" / "Ya estoy aquí" para avisar al guía.
-- Datos de demostración (seeders) y tests automáticos con Pest.
+- Tests automáticos con Pest.
 - Chat en tiempo real con WebSockets (Laravel Reverb).
 
 ## 👤 Autor
