@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Excursion;
 use App\Models\Viaje;
+use App\Services\Notificador;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -133,7 +134,20 @@ class ViajeController extends Controller
             return back()->withErrors(['codigo' => 'No existe ningún viaje con ese código.']);
         }
 
-        $viaje->miembros()->syncWithoutDetaching([$request->user()->id]);
+        $user = $request->user();
+        $cambios = $viaje->miembros()->syncWithoutDetaching([$user->id]);
+
+        // Si es nuevo en el viaje, se avisa a los demás miembros
+        if (! empty($cambios['attached'])) {
+            $otros = $viaje->miembros()->where('users.id', '!=', $user->id)->pluck('users.id');
+
+            app(Notificador::class)->enviarAUsuarios(
+                $otros,
+                $viaje->titulo,
+                "{$user->name} se ha unido al viaje.",
+                "/viajes/{$viaje->id}"
+            );
+        }
 
         return redirect("/viajes/{$viaje->id}");
     }

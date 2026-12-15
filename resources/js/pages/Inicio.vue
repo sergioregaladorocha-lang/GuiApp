@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActivarNotificaciones from '@/components/ActivarNotificaciones.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
@@ -21,6 +22,7 @@ defineProps<{
     invitaciones: Invitacion[];
     avisos: Aviso[];
     num_viajes: number;
+    vapid_public_key: string | null;
 }>();
 
 const breadcrumbs = [{ title: 'Inicio', href: '/dashboard' }];
@@ -39,6 +41,9 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                 <p class="text-sm text-neutral-500">{{ hoy }}</p>
                 <h1 class="text-3xl font-semibold">Hola, {{ nombre.split(' ')[0] }}</h1>
             </div>
+
+            <!-- Activar notificaciones push -->
+            <ActivarNotificaciones :clave-publica="vapid_public_key" />
 
             <!-- Próxima excursión -->
             <Link

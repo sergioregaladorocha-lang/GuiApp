@@ -6,6 +6,7 @@ use App\Models\Excursion;
 use App\Models\Parada;
 use App\Models\User;
 use App\Models\Viaje;
+use App\Services\Notificador;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -89,7 +90,7 @@ class ExcursionController extends Controller
             'invitados.*' => ['integer'],
         ]);
 
-        DB::transaction(function () use ($datos, $viaje, $user) {
+        [$excursion, $invitados] = DB::transaction(function () use ($datos, $viaje, $user) {
             $excursion = $viaje->excursiones()->create([
                 'guia_id' => $user->id,
                 'titulo' => $datos['titulo'],
@@ -111,7 +112,17 @@ class ExcursionController extends Controller
                     'estado' => 'invitado',
                 ]);
             }
+
+            return [$excursion, $validos];
         });
+
+        // Aviso a los invitados
+        app(Notificador::class)->enviarAUsuarios(
+            $invitados,
+            'Nueva invitación',
+            "{$user->name} te ha invitado a «{$excursion->titulo}».",
+            "/excursiones/{$excursion->id}"
+        );
 
         return back();
     }
@@ -123,9 +134,21 @@ class ExcursionController extends Controller
         abort_unless($excursion->viaje->miembros()->whereKey($user->id)->exists(), 403);
         abort_unless($excursion->visibilidad === 'abierta', 403);
 
+        $antes = $excursion->participantes()->whereKey($user->id)->first()?->pivot->estado;
+
         $excursion->participantes()->syncWithoutDetaching([
             $user->id => ['viaje_id' => $excursion->viaje_id, 'estado' => 'aceptado'],
         ]);
+
+        // Aviso al guía (solo si antes no estaba apuntado)
+        if ($antes !== 'aceptado' && $excursion->guia_id !== $user->id) {
+            app(Notificador::class)->enviarAUsuarios(
+                [$excursion->guia_id],
+                $excursion->titulo,
+                "{$user->name} se ha apuntado a tu excursión.",
+                "/excursiones/{$excursion->id}"
+            );
+        }
 
         return back();
     }
@@ -141,6 +164,18 @@ class ExcursionController extends Controller
         abort_unless($excursion->participantes()->whereKey($user->id)->exists(), 403);
 
         $excursion->participantes()->updateExistingPivot($user->id, ['estado' => $datos['estado']]);
+
+        // Aviso al guía
+        $texto = $datos['estado'] === 'aceptado'
+            ? "{$user->name} ha aceptado tu invitación."
+            : "{$user->name} ha rechazado tu invitación.";
+
+        app(Notificador::class)->enviarAUsuarios(
+            [$excursion->guia_id],
+            $excursion->titulo,
+            $texto,
+            "/excursiones/{$excursion->id}"
+        );
 
         return back();
     }

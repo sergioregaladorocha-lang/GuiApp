@@ -75,6 +75,7 @@ class InicioController extends Controller
             'invitaciones' => $invitaciones,
             'avisos' => $avisos,
             'num_viajes' => $user->viajes()->count(),
+            'vapid_public_key' => config('webpush.public_key'),
         ]);
     }
 

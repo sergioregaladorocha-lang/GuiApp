@@ -6,6 +6,7 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ViajeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\PushController;
 
 Route::get('/', fn () => redirect('/dashboard'))->name('home');
 
@@ -43,4 +44,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('paradas/{parada}/lista', [AsistenciaController::class, 'show'])->name('asistencia.show');
     Route::post('paradas/{parada}/asistencia', [AsistenciaController::class, 'marcar'])->name('asistencia.marcar');
     Route::post('paradas/{parada}/asistencia/todos', [AsistenciaController::class, 'marcarTodos'])->name('asistencia.todos');
+
+    // Notificaciones push
+    Route::post('push/suscribir', [PushController::class, 'suscribir'])->name('push.suscribir');
+    Route::post('push/desuscribir', [PushController::class, 'desuscribir'])->name('push.desuscribir');
+    Route::post('push/prueba', [PushController::class, 'prueba'])->name('push.prueba');
 });
