@@ -1,0 +1,427 @@
+{
+  "_Input-BUmZsvik.js": {
+    "file": "assets/Input-BUmZsvik.js",
+    "name": "Input",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "_Label-DHIcBOp5.js": {
+    "file": "assets/Label-DHIcBOp5.js",
+    "name": "Label",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "_PasswordInput-T-6HUGph.js": {
+    "file": "assets/PasswordInput-T-6HUGph.js",
+    "name": "PasswordInput",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_Input-BUmZsvik.js",
+      "_createLucideIcon-hYR0c-Tk.js"
+    ]
+  },
+  "_Spinner-DdpjWvhU.js": {
+    "file": "assets/Spinner-DdpjWvhU.js",
+    "name": "Spinner",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_createLucideIcon-hYR0c-Tk.js"
+    ]
+  },
+  "_TextLink-CmEN2_DA.js": {
+    "file": "assets/TextLink-CmEN2_DA.js",
+    "name": "TextLink",
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ]
+  },
+  "_button-ROZVoTLb.js": {
+    "file": "assets/button-ROZVoTLb.js",
+    "name": "button",
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ]
+  },
+  "_confirm-Culw9Q-x.js": {
+    "file": "assets/confirm-Culw9Q-x.js",
+    "name": "confirm",
+    "imports": [
+      "_wayfinder-Dp7PqxvV.js"
+    ]
+  },
+  "_createLucideIcon-hYR0c-Tk.js": {
+    "file": "assets/createLucideIcon-hYR0c-Tk.js",
+    "name": "createLucideIcon",
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ]
+  },
+  "_dialog-Cma1_lv-.js": {
+    "file": "assets/dialog-Cma1_lv-.js",
+    "name": "dialog",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_useForwardPropsEmits-CuwAW_Ak.js",
+      "resources/js/app.ts",
+      "_createLucideIcon-hYR0c-Tk.js"
+    ]
+  },
+  "_dist-BhnJmVpn.js": {
+    "file": "assets/dist-BhnJmVpn.js",
+    "name": "dist"
+  },
+  "_fonts-C9MNnjVw.css": {
+    "file": "assets/fonts-C9MNnjVw.css",
+    "src": "_fonts-C9MNnjVw.css"
+  },
+  "_instrument-sans-400-normal-D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal-B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  },
+  "_login-CdUaK0SW.js": {
+    "file": "assets/login-CdUaK0SW.js",
+    "name": "login",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_button-ROZVoTLb.js",
+      "_useForwardPropsEmits-CuwAW_Ak.js",
+      "_Input-BUmZsvik.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "_password-FP1nVDDa.js": {
+    "file": "assets/password-FP1nVDDa.js",
+    "name": "password",
+    "imports": [
+      "_wayfinder-Dp7PqxvV.js",
+      "_confirm-Culw9Q-x.js"
+    ]
+  },
+  "_useForwardPropsEmits-CuwAW_Ak.js": {
+    "file": "assets/useForwardPropsEmits-CuwAW_Ak.js",
+    "name": "useForwardPropsEmits",
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ]
+  },
+  "_verification-BOcn3HIw.js": {
+    "file": "assets/verification-BOcn3HIw.js",
+    "name": "verification",
+    "imports": [
+      "_wayfinder-Dp7PqxvV.js"
+    ]
+  },
+  "_vue-Cpi7LpV6.js": {
+    "file": "assets/vue-Cpi7LpV6.js",
+    "name": "vue",
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_createLucideIcon-hYR0c-Tk.js"
+    ]
+  },
+  "_wayfinder-Dp7PqxvV.js": {
+    "file": "assets/wayfinder-Dp7PqxvV.js",
+    "name": "wayfinder"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-C1Yv9xZ6.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.ts": {
+    "file": "assets/app-Bn5fVcUI.js",
+    "name": "app",
+    "src": "resources/js/app.ts",
+    "isEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_button-ROZVoTLb.js"
+    ],
+    "dynamicImports": [
+      "resources/js/pages/Dashboard.vue",
+      "resources/js/pages/Inicio.vue",
+      "resources/js/pages/Perfil.vue",
+      "resources/js/pages/Welcome.vue",
+      "resources/js/pages/auth/ConfirmPassword.vue",
+      "resources/js/pages/auth/ForgotPassword.vue",
+      "resources/js/pages/auth/Login.vue",
+      "resources/js/pages/auth/Register.vue",
+      "resources/js/pages/auth/ResetPassword.vue",
+      "resources/js/pages/auth/TwoFactorChallenge.vue",
+      "resources/js/pages/auth/VerifyEmail.vue",
+      "resources/js/pages/excursiones/PasarLista.vue",
+      "resources/js/pages/excursiones/Show.vue",
+      "resources/js/pages/settings/Appearance.vue",
+      "resources/js/pages/settings/Profile.vue",
+      "resources/js/pages/settings/Security.vue",
+      "resources/js/pages/viajes/Index.vue",
+      "resources/js/pages/viajes/Show.vue"
+    ],
+    "css": [
+      "assets/app-Vk0JxbHd.css"
+    ]
+  },
+  "resources/js/pages/Dashboard.vue": {
+    "file": "assets/Dashboard-C85Z3oSv.js",
+    "name": "Dashboard",
+    "src": "resources/js/pages/Dashboard.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/Inicio.vue": {
+    "file": "assets/Inicio-DeIzrbxR.js",
+    "name": "Inicio",
+    "src": "resources/js/pages/Inicio.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/Perfil.vue": {
+    "file": "assets/Perfil-aDpuHG_Q.js",
+    "name": "Perfil",
+    "src": "resources/js/pages/Perfil.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/Welcome.vue": {
+    "file": "assets/Welcome-CeFQteAC.js",
+    "name": "Welcome",
+    "src": "resources/js/pages/Welcome.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/auth/ConfirmPassword.vue": {
+    "file": "assets/ConfirmPassword-yUprDOfy.js",
+    "name": "ConfirmPassword",
+    "src": "resources/js/pages/auth/ConfirmPassword.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_Input-BUmZsvik.js",
+      "resources/js/app.ts",
+      "_PasswordInput-T-6HUGph.js",
+      "_vue-Cpi7LpV6.js",
+      "_Spinner-DdpjWvhU.js",
+      "_confirm-Culw9Q-x.js"
+    ]
+  },
+  "resources/js/pages/auth/ForgotPassword.vue": {
+    "file": "assets/ForgotPassword-AhADhTc7.js",
+    "name": "ForgotPassword",
+    "src": "resources/js/pages/auth/ForgotPassword.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_Input-BUmZsvik.js",
+      "resources/js/app.ts",
+      "_Spinner-DdpjWvhU.js",
+      "_TextLink-CmEN2_DA.js",
+      "_password-FP1nVDDa.js"
+    ]
+  },
+  "resources/js/pages/auth/Login.vue": {
+    "file": "assets/Login-DXSeYTaD.js",
+    "name": "Login",
+    "src": "resources/js/pages/auth/Login.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ],
+    "css": [
+      "assets/Register-DqnyP_7p.css"
+    ]
+  },
+  "resources/js/pages/auth/Register.vue": {
+    "file": "assets/Register-D722cjsK.js",
+    "name": "Register",
+    "src": "resources/js/pages/auth/Register.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js"
+    ],
+    "css": [
+      "assets/Register-DqnyP_7p.css"
+    ]
+  },
+  "resources/js/pages/auth/ResetPassword.vue": {
+    "file": "assets/ResetPassword-BaUszGbF.js",
+    "name": "ResetPassword",
+    "src": "resources/js/pages/auth/ResetPassword.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_Input-BUmZsvik.js",
+      "_PasswordInput-T-6HUGph.js",
+      "_Spinner-DdpjWvhU.js",
+      "_password-FP1nVDDa.js"
+    ]
+  },
+  "resources/js/pages/auth/TwoFactorChallenge.vue": {
+    "file": "assets/TwoFactorChallenge-DriEfdlD.js",
+    "name": "TwoFactorChallenge",
+    "src": "resources/js/pages/auth/TwoFactorChallenge.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "_Input-BUmZsvik.js",
+      "_login-CdUaK0SW.js"
+    ]
+  },
+  "resources/js/pages/auth/VerifyEmail.vue": {
+    "file": "assets/VerifyEmail-DpqAvlKx.js",
+    "name": "VerifyEmail",
+    "src": "resources/js/pages/auth/VerifyEmail.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "_button-ROZVoTLb.js",
+      "resources/js/app.ts",
+      "_Spinner-DdpjWvhU.js",
+      "_TextLink-CmEN2_DA.js",
+      "_verification-BOcn3HIw.js"
+    ]
+  },
+  "resources/js/pages/excursiones/PasarLista.vue": {
+    "file": "assets/PasarLista-intWdYMQ.js",
+    "name": "PasarLista",
+    "src": "resources/js/pages/excursiones/PasarLista.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/excursiones/Show.vue": {
+    "file": "assets/Show-CRYK2Ndc.js",
+    "name": "Show",
+    "src": "resources/js/pages/excursiones/Show.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/settings/Appearance.vue": {
+    "file": "assets/Appearance-wI-8vG1A.js",
+    "name": "Appearance",
+    "src": "resources/js/pages/settings/Appearance.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts",
+      "_createLucideIcon-hYR0c-Tk.js"
+    ]
+  },
+  "resources/js/pages/settings/Profile.vue": {
+    "file": "assets/Profile-B83q09Zx.js",
+    "name": "Profile",
+    "src": "resources/js/pages/settings/Profile.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dialog-Cma1_lv-.js",
+      "_dist-BhnJmVpn.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_Input-BUmZsvik.js",
+      "resources/js/app.ts",
+      "_PasswordInput-T-6HUGph.js",
+      "_verification-BOcn3HIw.js"
+    ]
+  },
+  "resources/js/pages/settings/Security.vue": {
+    "file": "assets/Security-D2xE9NIV.js",
+    "name": "Security",
+    "src": "resources/js/pages/settings/Security.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dialog-Cma1_lv-.js",
+      "_dist-BhnJmVpn.js",
+      "_wayfinder-Dp7PqxvV.js",
+      "_button-ROZVoTLb.js",
+      "_Label-DHIcBOp5.js",
+      "_Input-BUmZsvik.js",
+      "resources/js/app.ts",
+      "_createLucideIcon-hYR0c-Tk.js",
+      "_PasswordInput-T-6HUGph.js",
+      "_vue-Cpi7LpV6.js",
+      "_Spinner-DdpjWvhU.js",
+      "_login-CdUaK0SW.js"
+    ]
+  },
+  "resources/js/pages/viajes/Index.vue": {
+    "file": "assets/Index-uRCKvZQf.js",
+    "name": "Index",
+    "src": "resources/js/pages/viajes/Index.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/pages/viajes/Show.vue": {
+    "file": "assets/Show-B55Vfxwi.js",
+    "name": "Show",
+    "src": "resources/js/pages/viajes/Show.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-BhnJmVpn.js",
+      "resources/js/app.ts"
+    ]
+  }
+}
