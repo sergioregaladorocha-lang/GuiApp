@@ -1,20 +1,37 @@
 <script setup lang="ts">
-// Tarjeta para activar / desactivar las notificaciones push en este dispositivo
+// Fila compacta con interruptor para activar / desactivar las notificaciones push
+// ocultarSiActivado: en Inicio la fila desaparece cuando ya están activadas
 import { router } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
-// ocultarSiActivado: en Inicio la tarjeta desaparece cuando ya están activadas
 const props = defineProps<{ clavePublica: string | null; ocultarSiActivado?: boolean }>();
 
 type Estado = 'cargando' | 'no-soportado' | 'instalar' | 'bloqueado' | 'desactivado' | 'activado';
 const estado = ref<Estado>('cargando');
 const trabajando = ref(false);
-const mensaje = ref('');
+const error = ref('');
 
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const instalada =
     window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as unknown as { standalone?: boolean }).standalone === true;
+
+const activado = computed(() => estado.value === 'activado');
+const sePuedeCambiar = computed(() => estado.value === 'activado' || estado.value === 'desactivado');
+
+const subtitulo = computed(() => {
+    if (error.value) return error.value;
+    switch (estado.value) {
+        case 'activado':
+            return 'Recibirás los avisos de tus excursiones';
+        case 'instalar':
+            return 'Instala la app (Compartir → Añadir a pantalla de inicio) para activarlas';
+        case 'bloqueado':
+            return 'Bloqueadas. Actívalas en los ajustes del móvil';
+        default:
+            return 'Recibe los avisos de tus guías al momento';
+    }
+});
 
 // La clave pública VAPID viene en base64 "url-safe": hay que pasarla a bytes
 function claveEnBytes(base64: string): Uint8Array {
@@ -43,115 +60,94 @@ onMounted(async () => {
 });
 
 async function activar() {
-    trabajando.value = true;
-    mensaje.value = '';
-    try {
-        const permiso = await Notification.requestPermission();
-        if (permiso !== 'granted') {
-            estado.value = permiso === 'denied' ? 'bloqueado' : 'desactivado';
-            return;
-        }
-        const registro = await navigator.serviceWorker.ready;
-        const suscripcion = await registro.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: claveEnBytes(props.clavePublica as string),
-        });
-        const datos = suscripcion.toJSON();
-        router.post(
-            '/push/suscribir',
-            { endpoint: datos.endpoint, keys: datos.keys },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => (estado.value = 'activado'),
-                onError: () => (mensaje.value = 'No se pudo guardar la suscripción.'),
-            },
-        );
-    } catch {
-        mensaje.value = 'No se han podido activar las notificaciones en este dispositivo.';
-    } finally {
-        trabajando.value = false;
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') {
+        estado.value = permiso === 'denied' ? 'bloqueado' : 'desactivado';
+        return;
     }
+    const registro = await navigator.serviceWorker.ready;
+    const suscripcion = await registro.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: claveEnBytes(props.clavePublica as string),
+    });
+    const datos = suscripcion.toJSON();
+    router.post(
+        '/push/suscribir',
+        { endpoint: datos.endpoint, keys: datos.keys },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => (estado.value = 'activado'),
+            onError: () => (error.value = 'No se pudieron activar. Inténtalo de nuevo'),
+        },
+    );
 }
 
 async function desactivar() {
+    const registro = await navigator.serviceWorker.ready;
+    const suscripcion = await registro.pushManager.getSubscription();
+    if (suscripcion) {
+        const endpoint = suscripcion.endpoint;
+        await suscripcion.unsubscribe();
+        router.post('/push/desuscribir', { endpoint }, { preserveScroll: true, preserveState: true });
+    }
+    estado.value = 'desactivado';
+}
+
+async function cambiar() {
+    if (!sePuedeCambiar.value || trabajando.value) return;
     trabajando.value = true;
+    error.value = '';
     try {
-        const registro = await navigator.serviceWorker.ready;
-        const suscripcion = await registro.pushManager.getSubscription();
-        if (suscripcion) {
-            const endpoint = suscripcion.endpoint;
-            await suscripcion.unsubscribe();
-            router.post('/push/desuscribir', { endpoint }, { preserveScroll: true, preserveState: true });
+        if (activado.value) {
+            await desactivar();
+        } else {
+            await activar();
         }
-        estado.value = 'desactivado';
+    } catch {
+        error.value = 'No se pudieron cambiar en este dispositivo';
     } finally {
         trabajando.value = false;
     }
-}
-
-function probar() {
-    mensaje.value = 'Notificación de prueba enviada. Debería llegarte en unos segundos.';
-    router.post('/push/prueba', {}, { preserveScroll: true, preserveState: true });
 }
 </script>
 
 <template>
     <div
         v-if="estado !== 'cargando' && estado !== 'no-soportado' && !(ocultarSiActivado && estado === 'activado')"
-        class="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-neutral-900"
+        class="flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 dark:bg-neutral-900"
     >
-        <div class="flex items-start gap-3">
-            <span
-                class="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700"
-                aria-hidden="true"
-            >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                </svg>
-            </span>
-            <div class="flex flex-col gap-1">
-                <p class="font-semibold">
-                    {{ estado === 'activado' ? 'Notificaciones activadas' : 'Avisos al momento' }}
-                </p>
-                <p class="text-sm text-neutral-500">
-                    <template v-if="estado === 'activado'">
-                        Te llegarán al móvil los avisos de los guías de tus excursiones.
-                    </template>
-                    <template v-else-if="estado === 'instalar'">
-                        Para recibir avisos en el iPhone, instala la app: en Safari pulsa Compartir → Añadir a
-                        pantalla de inicio, y ábrela desde su icono.
-                    </template>
-                    <template v-else-if="estado === 'bloqueado'">
-                        Has bloqueado las notificaciones. Puedes activarlas en los ajustes del móvil, en GuiApp.
-                    </template>
-                    <template v-else>
-                        Activa las notificaciones para que te lleguen los avisos de tus guías aunque no tengas la app
-                        abierta.
-                    </template>
-                </p>
-            </div>
-        </div>
-
-        <button
-            v-if="estado === 'desactivado'"
-            @click="activar"
-            :disabled="trabajando"
-            class="h-11 rounded-xl bg-teal-700 font-semibold text-white disabled:opacity-50"
+        <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full"
+            :class="activado ? 'bg-teal-700 text-white' : 'bg-teal-50 text-teal-700'"
+            aria-hidden="true"
         >
-            Activar notificaciones
-        </button>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+        </span>
 
-        <div v-if="estado === 'activado'" class="grid grid-cols-2 gap-2">
-            <button @click="probar" class="h-11 rounded-xl border-2 border-teal-700 font-semibold text-teal-700">
-                Enviar prueba
-            </button>
-            <button @click="desactivar" :disabled="trabajando" class="h-11 rounded-xl border text-sm">
-                Desactivar
-            </button>
+        <div class="flex min-w-0 flex-1 flex-col">
+            <span id="titulo-notificaciones" class="font-semibold">Notificaciones</span>
+            <span class="text-sm text-neutral-500">{{ subtitulo }}</span>
         </div>
 
-        <p v-if="mensaje" class="text-sm text-teal-800">{{ mensaje }}</p>
+        <!-- Interruptor on/off -->
+        <button
+            type="button"
+            role="switch"
+            :aria-checked="activado"
+            aria-labelledby="titulo-notificaciones"
+            :disabled="!sePuedeCambiar || trabajando"
+            @click="cambiar"
+            class="relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50"
+            :class="activado ? 'bg-teal-700' : 'bg-neutral-300 dark:bg-neutral-700'"
+        >
+            <span
+                class="absolute top-1 left-1 size-6 rounded-full bg-white shadow transition-transform"
+                :class="activado ? 'translate-x-6' : 'translate-x-0'"
+            ></span>
+        </button>
     </div>
 </template>
