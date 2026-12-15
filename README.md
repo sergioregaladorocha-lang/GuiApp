@@ -28,6 +28,17 @@ En GuiApp, **cualquier miembro de un viaje puede crear una excursión y converti
 - Unirse a un viaje con un **código de acceso** de 8 caracteres.
 - **Chat del grupo** por viaje (se actualiza cada pocos segundos).
 
+### 📸 Galería de fotos
+- Cada viaje tiene su galería compartida: cualquier miembro sube fotos (hasta 10 a la vez).
+- Las fotos se **reducen en el propio móvil** antes de subirlas (~300 KB), lo que ahorra espacio y elimina la ubicación GPS que llevan dentro.
+- Visor a pantalla completa: deslizar para pasar de foto, descargar y borrar.
+
+### 💶 Gastos compartidos
+- Apuntar gastos indicando quién pagó y entre quiénes se reparte (a partes iguales).
+- **Saldo** de cada persona y cálculo de los **pagos mínimos para quedar en paz**.
+- "Marcar como pagado" para saldar deudas.
+- Los importes se guardan en **céntimos** (números enteros) para evitar errores de redondeo.
+
 ### 🥾 Excursiones
 - Cualquier miembro del viaje puede crear una excursión y **es su guía**.
 - Excursiones **abiertas** (cualquiera se apunta) o **privadas** (solo invitados).
@@ -51,6 +62,8 @@ Llegan al móvil aunque la app esté cerrada:
 - Alguien se une a un viaje o se apunta a una excursión.
 - Cambios de fecha o punto de encuentro, y excursiones canceladas.
 - Mensajes nuevos del chat.
+- Fotos nuevas en la galería.
+- Gastos nuevos (con lo que te toca pagar) y pagos recibidos.
 
 ### 👤 Perfil
 - Foto de perfil, teléfono y observaciones por viaje.
@@ -92,6 +105,12 @@ erDiagram
     VIAJES ||--o{ MENSAJES : "chat"
     USERS ||--o{ MENSAJES : "escribe"
     USERS ||--o{ PUSH_SUBSCRIPTIONS : "dispositivos"
+    VIAJES ||--o{ FOTOS : "galería"
+    USERS ||--o{ FOTOS : "sube"
+    VIAJES ||--o{ GASTOS : "tiene"
+    USERS ||--o{ GASTOS : "paga"
+    GASTOS ||--o{ GASTO_PARTICIPANTES : "se reparte"
+    USERS ||--o{ GASTO_PARTICIPANTES : "le toca"
 
     VIAJES {
         bigint id PK
@@ -131,11 +150,26 @@ erDiagram
         decimal lng
         int orden
     }
+    GASTOS {
+        bigint id PK
+        bigint viaje_id FK
+        bigint pagado_por FK
+        string concepto
+        int importe_centimos
+        enum tipo
+    }
+    GASTO_PARTICIPANTES {
+        bigint gasto_id PK
+        bigint user_id PK
+        bigint viaje_id FK
+        int parte_centimos
+    }
 ```
 
 **Reglas garantizadas por la propia base de datos** mediante claves foráneas compuestas:
 - El guía de una excursión tiene que ser miembro del viaje.
 - Solo se puede invitar a una excursión a miembros del **mismo** viaje.
+- Quien paga un gasto, y quienes participan en él, tienen que ser miembros del viaje.
 
 ## 🚀 Instalación en local
 
@@ -203,8 +237,8 @@ php artisan config:cache
 
 ```
 app/
-├── Http/Controllers/   # Viajes, excursiones, asistencia, chat, perfil, notificaciones
-├── Models/             # Viaje, Excursion, Parada, Asistencia, Aviso, Mensaje…
+├── Http/Controllers/   # Viajes, excursiones, asistencia, chat, fotos, gastos, perfil, notificaciones
+├── Models/             # Viaje, Excursion, Parada, Asistencia, Aviso, Mensaje, Foto, Gasto…
 └── Services/           # Notificador (envío de notificaciones push)
 database/migrations/    # Estructura de la base de datos
 resources/js/
@@ -220,9 +254,10 @@ lang/es/                # Traducciones al español
 
 ## 🔮 Próximas mejoras
 
+- Recordatorio automático por notificación antes de cada excursión.
+- Botones "Llego tarde" / "Ya estoy aquí" para avisar al guía.
+- Datos de demostración (seeders) y tests automáticos con Pest.
 - Chat en tiempo real con WebSockets (Laravel Reverb).
-- Ruta completa de la excursión en Google Maps.
-- Galería de fotos compartida por viaje.
 
 ## 👤 Autor
 
