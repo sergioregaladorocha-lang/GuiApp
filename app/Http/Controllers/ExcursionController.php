@@ -78,6 +78,8 @@ class ExcursionController extends Controller
                 'id' => $p->id,
                 'nombre' => $p->nombre,
                 'hora' => $p->hora?->format('H:i'),
+                'lat' => $p->lat !== null ? (float) $p->lat : null,
+                'lng' => $p->lng !== null ? (float) $p->lng : null,
                 'orden' => $p->orden,
             ]),
             'avisos' => $excursion->avisos->map(fn ($a) => [
@@ -280,6 +282,8 @@ class ExcursionController extends Controller
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
             'hora' => ['nullable', 'date_format:H:i'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         $ultimoOrden = Parada::where('excursion_id', $excursion->id)->max('orden') ?? 0;
@@ -290,6 +294,8 @@ class ExcursionController extends Controller
             'hora' => isset($datos['hora'])
                 ? $excursion->fecha->copy()->setTimeFromTimeString($datos['hora'])
                 : null,
+            'lat' => $datos['lat'] ?? null,
+            'lng' => $datos['lng'] ?? null,
             'orden' => $ultimoOrden + 1,
         ]);
 

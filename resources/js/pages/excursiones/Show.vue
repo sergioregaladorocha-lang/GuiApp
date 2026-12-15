@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import MapaParadas from '@/components/MapaParadas.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-type Parada = { id: number; nombre: string; hora: string | null; orden: number };
+type Parada = { id: number; nombre: string; hora: string | null; orden: number; lat: number | null; lng: number | null };
 type Aviso = { id: number; mensaje: string; fecha: string };
 type Participante = { id: number; name: string; estado: 'invitado' | 'aceptado' | 'rechazado' };
 
@@ -35,13 +36,43 @@ const breadcrumbs = [
 const textoEstado = { invitado: 'Invitado', aceptado: 'Apuntado', rechazado: 'Rechazó' };
 
 // Formularios del guía
-const nuevaParada = useForm({ nombre: '', hora: '' });
+const nuevaParada = useForm({ nombre: '', hora: '', lat: null as number | null, lng: null as number | null });
+
+// Sitio de la nueva parada (se elige tocando el mapa o con "Usar mi ubicación")
+const puntoNuevo = ref<{ lat: number; lng: number } | null>(null);
+const buscandoUbicacion = ref(false);
+
+function usarMiUbicacion() {
+    if (!('geolocation' in navigator)) return;
+    buscandoUbicacion.value = true;
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            puntoNuevo.value = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            buscandoUbicacion.value = false;
+        },
+        () => (buscandoUbicacion.value = false),
+        { enableHighAccuracy: true, timeout: 10000 },
+    );
+}
+
+// ¿Hay alguna parada situada en el mapa?
+const hayParadasEnMapa = computed(() => props.paradas.some((p) => p.lat !== null && p.lng !== null));
+
+// Enlace para ir hasta la parada con la app de mapas del móvil
+function comoLlegar(p: Parada) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+}
 const nuevoAviso = useForm({ mensaje: '' });
 
 function agregarParada() {
+    nuevaParada.lat = puntoNuevo.value?.lat ?? null;
+    nuevaParada.lng = puntoNuevo.value?.lng ?? null;
     nuevaParada.post(`/excursiones/${props.excursion.id}/paradas`, {
         preserveScroll: true,
-        onSuccess: () => nuevaParada.reset(),
+        onSuccess: () => {
+            nuevaParada.reset();
+            puntoNuevo.value = null;
+        },
     });
 }
 
@@ -160,6 +191,18 @@ function responder(estado: 'aceptado' | 'rechazado') {
             <!-- Paradas -->
             <section class="flex flex-col gap-3">
                 <h2 class="text-xs font-semibold tracking-wider text-neutral-500">PARADAS</h2>
+
+                <!-- Mapa: lo ven todos si hay paradas situadas; el guía siempre (para situarlas) -->
+                <MapaParadas
+                    v-if="hayParadasEnMapa || soy_guia"
+                    :paradas="paradas"
+                    :seleccionable="soy_guia"
+                    v-model:seleccion="puntoNuevo"
+                />
+                <p v-if="soy_guia" class="-mt-1 text-sm text-neutral-500">
+                    Toca el mapa para situar la nueva parada.
+                </p>
+
                 <p v-if="paradas.length === 0" class="text-neutral-500">
                     {{ soy_guia ? 'Añade la primera parada del recorrido.' : 'El guía aún no ha añadido paradas.' }}
                 </p>
@@ -171,8 +214,16 @@ function responder(estado: 'aceptado' | 'rechazado') {
                         </div>
                         <div class="flex flex-1 items-start justify-between gap-2 pb-4">
                             <div>
-                                <p class="font-semibold">{{ p.nombre }}</p>
+                                <p class="font-semibold">{{ i + 1 }}. {{ p.nombre }}</p>
                                 <p v-if="p.hora" class="text-sm text-neutral-500">{{ p.hora }}</p>
+                                <a
+                                    v-if="p.lat !== null && p.lng !== null"
+                                    :href="comoLlegar(p)"
+                                    target="_blank"
+                                    class="text-sm font-medium text-teal-700"
+                                >
+                                    Cómo llegar
+                                </a>
                             </div>
                             <div v-if="soy_guia" class="flex shrink-0 items-center gap-3">
                                 <Link
@@ -214,6 +265,19 @@ function responder(estado: 'aceptado' | 'rechazado') {
                         />
                     </div>
                     <p v-if="nuevaParada.errors.nombre" class="text-sm text-red-700">{{ nuevaParada.errors.nombre }}</p>
+                    <div class="flex items-center justify-between gap-2 text-sm">
+                        <span :class="puntoNuevo ? 'font-medium text-[#C96F3E]' : 'text-neutral-500'">
+                            {{ puntoNuevo ? '📍 Ubicación elegida en el mapa' : 'Sin ubicación (opcional)' }}
+                        </span>
+                        <button
+                            type="button"
+                            @click="usarMiUbicacion"
+                            :disabled="buscandoUbicacion"
+                            class="min-h-10 shrink-0 font-medium text-teal-700 disabled:opacity-50"
+                        >
+                            {{ buscandoUbicacion ? 'Buscando…' : 'Usar mi ubicación' }}
+                        </button>
+                    </div>
                     <button
                         type="submit"
                         :disabled="nuevaParada.processing"
