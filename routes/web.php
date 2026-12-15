@@ -7,6 +7,7 @@ use App\Http\Controllers\ViajeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PushController;
+use App\Http\Controllers\ChatController;
 
 Route::get('/', fn () => redirect('/dashboard'))->name('home');
 
@@ -52,6 +53,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('push/suscribir', [PushController::class, 'suscribir'])->name('push.suscribir');
     Route::post('push/desuscribir', [PushController::class, 'desuscribir'])->name('push.desuscribir');
     Route::post('push/prueba', [PushController::class, 'prueba'])->name('push.prueba');
+
+        // Chat del viaje
+    Route::get('viajes/{viaje}/chat', [ChatController::class, 'show'])->name('chat.show');
+    Route::get('viajes/{viaje}/chat/mensajes', [ChatController::class, 'mensajes'])->name('chat.mensajes');
+    Route::post('viajes/{viaje}/chat', [ChatController::class, 'enviar'])->middleware('throttle:30,1')->name('chat.enviar');
 
     
 });

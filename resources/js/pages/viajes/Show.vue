@@ -81,6 +81,20 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                 </p>
             </div>
 
+            <!-- Chat del grupo -->
+            <Link
+                :href="`/viajes/${viaje.id}/chat`"
+                class="flex items-center justify-between gap-3 rounded-2xl bg-teal-700 px-4 py-3 text-white"
+            >
+                <span class="flex items-center gap-3">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span class="font-semibold">Chat del grupo</span>
+                </span>
+                <span aria-hidden="true">›</span>
+            </Link>
+
             <!-- Miembros -->
             <section class="flex flex-col gap-2">
                 <h2 class="text-xs font-semibold tracking-wider text-neutral-500">MIEMBROS ({{ miembros.length }})</h2>
