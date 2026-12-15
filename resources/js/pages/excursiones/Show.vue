@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 type Parada = { id: number; nombre: string; hora: string | null; orden: number };
 type Aviso = { id: number; mensaje: string; fecha: string };
@@ -22,6 +23,7 @@ const props = defineProps<{
     participantes: Participante[];
     soy_guia: boolean;
     mi_estado: 'invitado' | 'aceptado' | 'rechazado' | null;
+    invitables: { id: number; name: string }[];
 }>();
 
 const breadcrumbs = [
@@ -53,6 +55,20 @@ function enviarAviso() {
     nuevoAviso.post(`/excursiones/${props.excursion.id}/avisos`, {
         preserveScroll: true,
         onSuccess: () => nuevoAviso.reset(),
+    });
+}
+
+// Invitar a más miembros (solo guía)
+const mostrarInvitar = ref(false);
+const invitar = useForm({ invitados: [] as number[] });
+
+function enviarInvitaciones() {
+    invitar.post(`/excursiones/${props.excursion.id}/invitar`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            invitar.reset();
+            mostrarInvitar.value = false;
+        },
     });
 }
 
@@ -240,7 +256,45 @@ function responder(estado: 'aceptado' | 'rechazado') {
 
             <!-- Participantes -->
             <section class="flex flex-col gap-2">
-                <h2 class="text-xs font-semibold tracking-wider text-neutral-500">PARTICIPANTES</h2>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-semibold tracking-wider text-neutral-500">PARTICIPANTES</h2>
+                    <button
+                        v-if="soy_guia && invitables.length && !mostrarInvitar"
+                        @click="mostrarInvitar = true"
+                        class="min-h-11 text-sm font-semibold text-teal-700"
+                    >
+                        + Invitar a más
+                    </button>
+                </div>
+
+                <!-- Formulario para invitar (solo guía) -->
+                <form
+                    v-if="soy_guia && mostrarInvitar"
+                    @submit.prevent="enviarInvitaciones"
+                    class="flex flex-col gap-2 rounded-2xl border bg-white p-4 dark:bg-neutral-900"
+                >
+                    <span class="text-sm font-medium">Invitar a miembros del viaje</span>
+                    <label v-for="m in invitables" :key="m.id" class="flex min-h-11 items-center gap-3">
+                        <input type="checkbox" :value="m.id" v-model="invitar.invitados" class="size-5 accent-teal-700" />
+                        {{ m.name }}
+                    </label>
+                    <p v-if="invitar.errors.invitados" class="text-sm text-red-700">{{ invitar.errors.invitados }}</p>
+                    <div class="flex gap-2">
+                        <button
+                            type="submit"
+                            :disabled="invitar.processing || invitar.invitados.length === 0"
+                            class="h-11 flex-1 rounded-xl bg-teal-700 font-semibold text-white disabled:opacity-50"
+                        >
+                            Enviar invitaciones
+                        </button>
+                        <button type="button" @click="mostrarInvitar = false" class="h-11 rounded-xl border px-4">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+                <p v-else-if="soy_guia && !invitables.length" class="text-sm text-neutral-500">
+                    Todos los miembros del viaje ya están invitados.
+                </p>
                 <p v-if="participantes.length === 0" class="text-neutral-500">Aún no hay participantes.</p>
                 <ul class="flex flex-col rounded-2xl border bg-white px-4 dark:bg-neutral-900" v-else>
                     <li

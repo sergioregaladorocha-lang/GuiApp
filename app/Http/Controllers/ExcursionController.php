@@ -46,6 +46,23 @@ class ExcursionController extends Controller
                 'estado' => $p->pivot->estado,
             ]);
 
+        // Miembros del viaje que el guía todavía puede invitar:
+        // los que no están en la excursión y los que rechazaron la invitación
+        $invitables = [];
+        if ($excursion->guia_id === $user->id) {
+            $yaDentro = $participantes
+                ->whereIn('estado', ['invitado', 'aceptado'])
+                ->pluck('id');
+
+            $invitables = $excursion->viaje->miembros()
+                ->where('users.id', '!=', $user->id)
+                ->whereNotIn('users.id', $yaDentro)
+                ->orderBy('name')
+                ->get(['users.id', 'users.name'])
+                ->map(fn ($m) => ['id' => $m->id, 'name' => $m->name])
+                ->values();
+        }
+
         return Inertia::render('excursiones/Show', [
             'excursion' => [
                 'id' => $excursion->id,
@@ -71,6 +88,7 @@ class ExcursionController extends Controller
             'participantes' => $participantes,
             'soy_guia' => $excursion->guia_id === $user->id,
             'mi_estado' => $participantes->firstWhere('id', $user->id)['estado'] ?? null,
+            'invitables' => $invitables,
         ]);
     }
 
@@ -119,6 +137,55 @@ class ExcursionController extends Controller
         // Aviso a los invitados
         app(Notificador::class)->enviarAUsuarios(
             $invitados,
+            'Nueva invitación',
+            "{$user->name} te ha invitado a «{$excursion->titulo}».",
+            "/excursiones/{$excursion->id}"
+        );
+
+        return back();
+    }
+
+    // El guía invita a más miembros del viaje a una excursión ya creada
+    public function invitar(Request $request, Excursion $excursion)
+    {
+        $user = $request->user();
+        abort_unless($excursion->guia_id === $user->id, 403);
+
+        $datos = $request->validate([
+            'invitados' => ['required', 'array', 'min:1'],
+            'invitados.*' => ['integer'],
+        ], [
+            'invitados.required' => 'Elige al menos una persona.',
+            'invitados.min' => 'Elige al menos una persona.',
+        ]);
+
+        // Solo miembros del viaje, y nunca el propio guía
+        $validos = $excursion->viaje->miembros()
+            ->whereIn('users.id', $datos['invitados'])
+            ->where('users.id', '!=', $user->id)
+            ->pluck('users.id');
+
+        $nuevos = [];
+        foreach ($validos as $id) {
+            $estado = $excursion->participantes()->whereKey($id)->first()?->pivot->estado;
+
+            if ($estado === null) {
+                // No estaba: se le invita
+                $excursion->participantes()->attach($id, [
+                    'viaje_id' => $excursion->viaje_id,
+                    'estado' => 'invitado',
+                ]);
+                $nuevos[] = $id;
+            } elseif ($estado === 'rechazado') {
+                // La rechazó: se le vuelve a invitar
+                $excursion->participantes()->updateExistingPivot($id, ['estado' => 'invitado']);
+                $nuevos[] = $id;
+            }
+            // Si ya está invitado o apuntado, no se hace nada
+        }
+
+        app(Notificador::class)->enviarAUsuarios(
+            $nuevos,
             'Nueva invitación',
             "{$user->name} te ha invitado a «{$excursion->titulo}».",
             "/excursiones/{$excursion->id}"
