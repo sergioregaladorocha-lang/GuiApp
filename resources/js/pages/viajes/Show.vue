@@ -81,11 +81,11 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                 </p>
             </div>
 
-            <!-- Chat y fotos del grupo -->
-            <div class="grid grid-cols-2 gap-2">
+            <!-- Chat, fotos y gastos del grupo -->
+            <div class="grid grid-cols-3 gap-2">
                 <Link
                     :href="`/viajes/${viaje.id}/chat`"
-                    class="flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-3 font-semibold text-white"
+                    class="flex flex-col items-center gap-1 rounded-2xl bg-teal-700 px-2 py-3 text-sm font-semibold text-white"
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -94,7 +94,7 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                 </Link>
                 <Link
                     :href="`/viajes/${viaje.id}/fotos`"
-                    class="flex items-center gap-2 rounded-2xl border-2 border-teal-700 px-4 py-3 font-semibold text-teal-700"
+                    class="flex flex-col items-center gap-1 rounded-2xl border-2 border-teal-700 px-2 py-3 text-sm font-semibold text-teal-700"
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="3" />
@@ -102,6 +102,17 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                         <path d="m21 15-5-5L5 21" />
                     </svg>
                     Fotos
+                </Link>
+                <Link
+                    :href="`/viajes/${viaje.id}/gastos`"
+                    class="flex flex-col items-center gap-1 rounded-2xl border-2 border-teal-700 px-2 py-3 text-sm font-semibold text-teal-700"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="6" width="20" height="13" rx="2" />
+                        <circle cx="12" cy="12.5" r="2.5" />
+                        <path d="M6 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    Gastos
                 </Link>
             </div>
 

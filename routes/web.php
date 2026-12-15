@@ -9,6 +9,7 @@ use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FotoController;
+use App\Http\Controllers\GastoController;
 
 Route::get('/', fn () => redirect('/dashboard'))->name('home');
 
@@ -64,6 +65,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('viajes/{viaje}/fotos', [FotoController::class, 'index'])->name('fotos.index');
     Route::post('viajes/{viaje}/fotos', [FotoController::class, 'subir'])->middleware('throttle:20,1')->name('fotos.subir');
     Route::delete('fotos/{foto}', [FotoController::class, 'eliminar'])->name('fotos.eliminar');
+
+        // Gastos compartidos
+    Route::get('viajes/{viaje}/gastos', [GastoController::class, 'index'])->name('gastos.index');
+    Route::post('viajes/{viaje}/gastos', [GastoController::class, 'store'])->name('gastos.store');
+    Route::post('viajes/{viaje}/gastos/pagar', [GastoController::class, 'pagar'])->name('gastos.pagar');
+    Route::delete('gastos/{gasto}', [GastoController::class, 'eliminar'])->name('gastos.eliminar');
 
     
 });
