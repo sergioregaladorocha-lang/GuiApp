@@ -14,6 +14,7 @@ const props = defineProps<{
         titulo: string;
         descripcion: string | null;
         fecha: string;
+        fecha_input: string;
         punto_encuentro: string | null;
         visibilidad: 'abierta' | 'privada';
         guia: string;
@@ -103,6 +104,34 @@ function enviarInvitaciones() {
     });
 }
 
+// Editar la excursión (solo guía)
+const editando = ref(false);
+const editar = useForm({
+    titulo: props.excursion.titulo,
+    descripcion: props.excursion.descripcion ?? '',
+    fecha: props.excursion.fecha_input,
+    punto_encuentro: props.excursion.punto_encuentro ?? '',
+    visibilidad: props.excursion.visibilidad,
+});
+
+function abrirEdicion() {
+    // Rellenar con los datos actuales cada vez que se abre
+    editar.titulo = props.excursion.titulo;
+    editar.descripcion = props.excursion.descripcion ?? '';
+    editar.fecha = props.excursion.fecha_input;
+    editar.punto_encuentro = props.excursion.punto_encuentro ?? '';
+    editar.visibilidad = props.excursion.visibilidad;
+    editar.clearErrors();
+    editando.value = true;
+}
+
+function guardarEdicion() {
+    editar.put(`/excursiones/${props.excursion.id}`, {
+        preserveScroll: true,
+        onSuccess: () => (editando.value = false),
+    });
+}
+
 // Eliminar la excursión (solo guía)
 function eliminarExcursion() {
     if (confirm(`¿Seguro que quieres eliminar «${props.excursion.titulo}»? Se borrarán sus paradas, avisos y asistencias. No se puede deshacer.`)) {
@@ -132,12 +161,12 @@ function responder(estado: 'aceptado' | 'rechazado') {
             <div class="flex flex-col gap-1">
                 <div class="flex items-start justify-between gap-2">
                     <h1 class="text-3xl font-semibold">{{ excursion.titulo }}</h1>
-                    <span
-                        v-if="soy_guia"
-                        class="shrink-0 rounded-full bg-teal-700 px-3 py-1 text-xs font-semibold text-white"
-                    >
-                        Eres el guía
-                    </span>
+                    <div v-if="soy_guia" class="flex shrink-0 flex-col items-end gap-1">
+                        <span class="rounded-full bg-teal-700 px-3 py-1 text-xs font-semibold text-white">Eres el guía</span>
+                        <button v-if="!editando" @click="abrirEdicion" class="min-h-10 text-sm font-semibold text-teal-700">
+                            Editar
+                        </button>
+                    </div>
                 </div>
                 <p class="text-sm text-neutral-500">
                     {{ excursion.fecha }} · Guía: <strong>{{ soy_guia ? 'Tú' : excursion.guia }}</strong> ·
@@ -145,6 +174,74 @@ function responder(estado: 'aceptado' | 'rechazado') {
                 </p>
                 <p v-if="excursion.descripcion" class="mt-2 whitespace-pre-line">{{ excursion.descripcion }}</p>
             </div>
+
+            <!-- Formulario de edición (solo guía) -->
+            <form
+                v-if="soy_guia && editando"
+                @submit.prevent="guardarEdicion"
+                class="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-neutral-900"
+            >
+                <h2 class="text-lg font-semibold">Editar excursión</h2>
+
+                <label class="flex flex-col gap-1 text-sm font-medium">
+                    Título
+                    <input v-model="editar.titulo" class="h-11 rounded-xl border px-3 font-normal" />
+                </label>
+                <p v-if="editar.errors.titulo" class="text-sm text-red-700">{{ editar.errors.titulo }}</p>
+
+                <label class="flex flex-col gap-1 text-sm font-medium">
+                    Fecha y hora
+                    <input type="datetime-local" v-model="editar.fecha" class="h-11 rounded-xl border px-3 font-normal" />
+                </label>
+                <p v-if="editar.errors.fecha" class="text-sm text-red-700">{{ editar.errors.fecha }}</p>
+
+                <label class="flex flex-col gap-1 text-sm font-medium">
+                    Punto de encuentro
+                    <input v-model="editar.punto_encuentro" class="h-11 rounded-xl border px-3 font-normal" />
+                </label>
+
+                <label class="flex flex-col gap-1 text-sm font-medium">
+                    Descripción
+                    <textarea v-model="editar.descripcion" rows="3" class="rounded-xl border px-3 py-2 font-normal"></textarea>
+                </label>
+
+                <fieldset class="flex flex-col gap-1">
+                    <legend class="mb-1 text-sm font-medium">Visibilidad</legend>
+                    <div class="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
+                        <button
+                            type="button"
+                            @click="editar.visibilidad = 'abierta'"
+                            class="h-10 rounded-lg"
+                            :class="editar.visibilidad === 'abierta' ? 'bg-white font-semibold shadow-sm dark:bg-neutral-700' : ''"
+                        >
+                            Abierta
+                        </button>
+                        <button
+                            type="button"
+                            @click="editar.visibilidad = 'privada'"
+                            class="h-10 rounded-lg"
+                            :class="editar.visibilidad === 'privada' ? 'bg-white font-semibold shadow-sm dark:bg-neutral-700' : ''"
+                        >
+                            Privada
+                        </button>
+                    </div>
+                </fieldset>
+
+                <p class="text-xs text-neutral-500">
+                    Si cambias la fecha o el punto de encuentro, se avisará a los participantes.
+                </p>
+
+                <div class="flex gap-2">
+                    <button
+                        type="submit"
+                        :disabled="editar.processing"
+                        class="h-11 flex-1 rounded-xl bg-teal-700 font-semibold text-white disabled:opacity-50"
+                    >
+                        Guardar cambios
+                    </button>
+                    <button type="button" @click="editando = false" class="h-11 rounded-xl border px-4">Cancelar</button>
+                </div>
+            </form>
 
             <!-- Invitación pendiente / apuntarse -->
             <div

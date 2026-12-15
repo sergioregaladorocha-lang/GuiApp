@@ -69,6 +69,7 @@ class ExcursionController extends Controller
                 'titulo' => $excursion->titulo,
                 'descripcion' => $excursion->descripcion,
                 'fecha' => $excursion->fecha->format('d/m/Y H:i'),
+                'fecha_input' => $excursion->fecha->format('Y-m-d\\TH:i'),
                 'punto_encuentro' => $excursion->punto_encuentro,
                 'visibilidad' => $excursion->visibilidad,
                 'guia' => $excursion->guia->name,
@@ -192,6 +193,68 @@ class ExcursionController extends Controller
             "{$user->name} te ha invitado a «{$excursion->titulo}».",
             "/excursiones/{$excursion->id}"
         );
+
+        return back();
+    }
+
+    // El guía edita la excursión
+    public function update(Request $request, Excursion $excursion)
+    {
+        $user = $request->user();
+        abort_unless($excursion->guia_id === $user->id, 403);
+
+        $datos = $request->validate([
+            'titulo' => ['required', 'string', 'max:150'],
+            'descripcion' => ['nullable', 'string'],
+            'fecha' => ['required', 'date'],
+            'punto_encuentro' => ['nullable', 'string', 'max:200'],
+            'visibilidad' => ['required', 'in:abierta,privada'],
+        ]);
+
+        $fechaAntes = $excursion->fecha->copy();
+        $puntoAntes = $excursion->punto_encuentro;
+
+        $excursion->update([
+            'titulo' => $datos['titulo'],
+            'descripcion' => $datos['descripcion'] ?? null,
+            'fecha' => $datos['fecha'],
+            'punto_encuentro' => $datos['punto_encuentro'] ?? null,
+            'visibilidad' => $datos['visibilidad'],
+        ]);
+        $excursion->refresh();
+
+        // Si cambia el día, las horas de las paradas pasan al nuevo día
+        if (! $excursion->fecha->isSameDay($fechaAntes)) {
+            foreach ($excursion->paradas as $parada) {
+                if ($parada->hora) {
+                    $parada->update([
+                        'hora' => $excursion->fecha->copy()->setTimeFromTimeString($parada->hora->format('H:i')),
+                    ]);
+                }
+            }
+        }
+
+        // Avisar a participantes e invitados de los cambios importantes
+        $cambios = [];
+        if (! $excursion->fecha->equalTo($fechaAntes)) {
+            $cambios[] = 'nueva fecha: ' . $excursion->fecha->format('d/m H:i');
+        }
+        if ($excursion->punto_encuentro !== $puntoAntes) {
+            $cambios[] = 'nuevo punto de encuentro: ' . ($excursion->punto_encuentro ?: 'sin indicar');
+        }
+
+        if ($cambios) {
+            $avisar = $excursion->participantes()
+                ->wherePivotIn('estado', ['invitado', 'aceptado'])
+                ->pluck('users.id');
+
+            app(Notificador::class)->enviarAUsuarios(
+                $avisar,
+                'Cambios en ' . $excursion->titulo,
+                ucfirst(implode(' · ', $cambios)) . '.',
+                "/excursiones/{$excursion->id}"
+            );
+        }
 
         return back();
     }

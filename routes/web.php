@@ -35,6 +35,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('excursiones/{excursion}/responder', [ExcursionController::class, 'responder'])->name('excursiones.responder');
     Route::post('excursiones/{excursion}/invitar', [ExcursionController::class, 'invitar'])->name('excursiones.invitar');
     Route::delete('excursiones/{excursion}', [ExcursionController::class, 'destroy'])->name('excursiones.destroy');
+    Route::put('excursiones/{excursion}', [ExcursionController::class, 'update'])->name('excursiones.update');
 
     // Pantalla de la excursión, paradas y avisos
     Route::get('excursiones/{excursion}', [ExcursionController::class, 'show'])->name('excursiones.show');
