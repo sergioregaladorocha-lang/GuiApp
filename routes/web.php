@@ -7,7 +7,7 @@ use App\Http\Controllers\ViajeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PerfilController;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', fn () => redirect('/dashboard'))->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Inicio
