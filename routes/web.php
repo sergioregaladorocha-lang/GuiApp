@@ -33,6 +33,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('viajes/{viaje}/excursiones', [ExcursionController::class, 'store'])->name('excursiones.store');
     Route::post('excursiones/{excursion}/apuntarse', [ExcursionController::class, 'apuntarse'])->name('excursiones.apuntarse');
     Route::post('excursiones/{excursion}/responder', [ExcursionController::class, 'responder'])->name('excursiones.responder');
+    Route::post('excursiones/{excursion}/invitar', [ExcursionController::class, 'invitar'])->name('excursiones.invitar');
+    Route::delete('excursiones/{excursion}', [ExcursionController::class, 'destroy'])->name('excursiones.destroy');
 
     // Pantalla de la excursión, paradas y avisos
     Route::get('excursiones/{excursion}', [ExcursionController::class, 'show'])->name('excursiones.show');
@@ -49,4 +51,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('push/suscribir', [PushController::class, 'suscribir'])->name('push.suscribir');
     Route::post('push/desuscribir', [PushController::class, 'desuscribir'])->name('push.desuscribir');
     Route::post('push/prueba', [PushController::class, 'prueba'])->name('push.prueba');
+
+    
 });

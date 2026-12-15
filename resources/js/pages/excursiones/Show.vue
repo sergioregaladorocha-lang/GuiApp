@@ -72,6 +72,13 @@ function enviarInvitaciones() {
     });
 }
 
+// Eliminar la excursión (solo guía)
+function eliminarExcursion() {
+    if (confirm(`¿Seguro que quieres eliminar «${props.excursion.titulo}»? Se borrarán sus paradas, avisos y asistencias. No se puede deshacer.`)) {
+        router.delete(`/excursiones/${props.excursion.id}`);
+    }
+}
+
 function apuntarse() {
     router.post(`/excursiones/${props.excursion.id}/apuntarse`, {}, { preserveScroll: true });
 }
@@ -316,6 +323,15 @@ function responder(estado: 'aceptado' | 'rechazado') {
                     </li>
                 </ul>
             </section>
+
+            <!-- Eliminar excursión (solo guía) -->
+            <button
+                v-if="soy_guia"
+                @click="eliminarExcursion"
+                class="mt-4 h-12 rounded-xl border border-red-300 font-semibold text-red-700 dark:border-red-800"
+            >
+                Eliminar excursión
+            </button>
         </div>
     </AppLayout>
 </template>

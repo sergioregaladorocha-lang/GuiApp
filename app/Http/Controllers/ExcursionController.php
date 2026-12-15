@@ -194,6 +194,31 @@ class ExcursionController extends Controller
         return back();
     }
 
+    // El guía elimina la excursión (se borran también paradas, avisos, asistencias e invitaciones)
+    public function destroy(Request $request, Excursion $excursion)
+    {
+        $user = $request->user();
+        abort_unless($excursion->guia_id === $user->id, 403);
+
+        // Antes de borrarla, guardamos a quién hay que avisar
+        $avisar = $excursion->participantes()
+            ->wherePivotIn('estado', ['invitado', 'aceptado'])
+            ->pluck('users.id');
+        $titulo = $excursion->titulo;
+        $viajeId = $excursion->viaje_id;
+
+        $excursion->delete();
+
+        app(Notificador::class)->enviarAUsuarios(
+            $avisar,
+            'Excursión cancelada',
+            "La excursión «{$titulo}» se ha cancelado.",
+            "/viajes/{$viajeId}"
+        );
+
+        return redirect("/viajes/{$viajeId}");
+    }
+
     // Apuntarse a una excursión abierta
     public function apuntarse(Request $request, Excursion $excursion)
     {
