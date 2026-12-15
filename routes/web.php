@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\FotoController;
 
 Route::get('/', fn () => redirect('/dashboard'))->name('home');
 
@@ -58,6 +59,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('viajes/{viaje}/chat', [ChatController::class, 'show'])->name('chat.show');
     Route::get('viajes/{viaje}/chat/mensajes', [ChatController::class, 'mensajes'])->name('chat.mensajes');
     Route::post('viajes/{viaje}/chat', [ChatController::class, 'enviar'])->middleware('throttle:30,1')->name('chat.enviar');
+
+        // Galería de fotos
+    Route::get('viajes/{viaje}/fotos', [FotoController::class, 'index'])->name('fotos.index');
+    Route::post('viajes/{viaje}/fotos', [FotoController::class, 'subir'])->middleware('throttle:20,1')->name('fotos.subir');
+    Route::delete('fotos/{foto}', [FotoController::class, 'eliminar'])->name('fotos.eliminar');
 
     
 });

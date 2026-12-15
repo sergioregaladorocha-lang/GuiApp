@@ -81,19 +81,29 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
                 </p>
             </div>
 
-            <!-- Chat del grupo -->
-            <Link
-                :href="`/viajes/${viaje.id}/chat`"
-                class="flex items-center justify-between gap-3 rounded-2xl bg-teal-700 px-4 py-3 text-white"
-            >
-                <span class="flex items-center gap-3">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Chat y fotos del grupo -->
+            <div class="grid grid-cols-2 gap-2">
+                <Link
+                    :href="`/viajes/${viaje.id}/chat`"
+                    class="flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-3 font-semibold text-white"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
-                    <span class="font-semibold">Chat del grupo</span>
-                </span>
-                <span aria-hidden="true">›</span>
-            </Link>
+                    Chat
+                </Link>
+                <Link
+                    :href="`/viajes/${viaje.id}/fotos`"
+                    class="flex items-center gap-2 rounded-2xl border-2 border-teal-700 px-4 py-3 font-semibold text-teal-700"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <circle cx="9" cy="9" r="2" />
+                        <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    Fotos
+                </Link>
+            </div>
 
             <!-- Miembros -->
             <section class="flex flex-col gap-2">
