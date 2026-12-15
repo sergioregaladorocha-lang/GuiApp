@@ -19,7 +19,13 @@ class AsistenciaController extends Controller
         $participantes = $excursion->participantes()
             ->wherePivot('estado', 'aceptado')
             ->orderBy('name')
-            ->get(['users.id', 'users.name']);
+            ->get(['users.id', 'users.name', 'users.telefono', 'users.avatar']);
+
+        // Observaciones que cada uno puso para este viaje (alergias, movilidad...)
+        $observaciones = $excursion->viaje->miembros()
+            ->whereIn('users.id', $participantes->pluck('id'))
+            ->get(['users.id'])
+            ->mapWithKeys(fn ($m) => [$m->id => $m->pivot->observaciones]);
 
         // Lo que ya se ha marcado en esta parada: [user_id => presente]
         $marcados = $parada->asistencias()->pluck('presente', 'user_id');
@@ -27,6 +33,9 @@ class AsistenciaController extends Controller
         $lista = $participantes->map(fn ($p) => [
             'id' => $p->id,
             'name' => $p->name,
+            'telefono' => $p->telefono,
+            'avatar' => $p->avatar ? '/storage/' . $p->avatar : null,
+            'observaciones' => $observaciones[$p->id] ?? null,
             'presente' => (bool) ($marcados[$p->id] ?? false),
         ]);
 

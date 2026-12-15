@@ -3,7 +3,14 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-type Persona = { id: number; name: string; presente: boolean };
+type Persona = {
+    id: number;
+    name: string;
+    telefono: string | null;
+    avatar: string | null;
+    observaciones: string | null;
+    presente: boolean;
+};
 type ParadaCorta = { id: number; nombre: string };
 
 const props = defineProps<{
@@ -77,15 +84,23 @@ function marcarTodos() {
                 <li
                     v-for="p in lista"
                     :key="p.id"
-                    class="flex min-h-16 items-center gap-3 border-b last:border-b-0"
+                    class="flex min-h-16 items-center gap-3 border-b py-3 last:border-b-0"
                 >
+                    <img v-if="p.avatar" :src="p.avatar" alt="" class="size-9 shrink-0 rounded-full object-cover" />
                     <span
-                        class="flex size-9 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-800"
+                        v-else
+                        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-800"
                         aria-hidden="true"
                     >
                         {{ p.name.charAt(0) }}
                     </span>
-                    <span class="flex-1 font-medium">{{ p.name }}</span>
+                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span class="font-medium">{{ p.name }}</span>
+                        <a v-if="p.telefono" :href="`tel:${p.telefono}`" class="text-sm text-teal-700">{{ p.telefono }}</a>
+                        <span v-if="p.observaciones" class="rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900">
+                            {{ p.observaciones }}
+                        </span>
+                    </div>
                     <button
                         @click="cambiar(p)"
                         :aria-label="`${p.name}: ${p.presente ? 'presente' : 'falta'}`"

@@ -5,12 +5,18 @@ use App\Http\Controllers\ExcursionController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ViajeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PerfilController;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Inicio
     Route::get('dashboard', InicioController::class)->name('dashboard');
+
+    // Perfil
+    Route::get('perfil', [PerfilController::class, 'show'])->name('perfil');
+    Route::post('perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::post('perfil/viajes/{viaje}/observaciones', [PerfilController::class, 'observaciones'])->name('perfil.observaciones');
 });
 
 require __DIR__.'/settings.php';
