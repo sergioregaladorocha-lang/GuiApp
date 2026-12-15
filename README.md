@@ -21,11 +21,30 @@ GuiApp nace de una idea sencilla: cuando un grupo de amigos viaja junto, no siem
 
 En GuiApp, **cualquier miembro de un viaje puede crear una excursión y convertirse en su guía**. Desde la app puede invitar al resto, marcar las paradas en un mapa, enviar avisos al grupo y pasar lista en cada parada.
 
+## 📱 Capturas
+
+<p align="center">
+  <img src="docs/capturas/inicio.png" alt="Pantalla de inicio" width="200">
+  &nbsp;
+  <img src="docs/capturas/viaje.png" alt="Pantalla de un viaje" width="200">
+  &nbsp;
+  <img src="docs/capturas/excursion.png" alt="Pantalla de una excursión" width="200">
+  &nbsp;
+  <img src="docs/capturas/gastos.png" alt="Gastos compartidos" width="200">
+</p>
+
 ## ✨ Funcionalidades
+
+### 🏠 Inicio
+- Tarjeta con la **próxima excursión** (fecha, hora, punto de encuentro y guía).
+- Invitaciones pendientes para aceptar o rechazar en un toque.
+- Tus viajes en tarjetas de colores que se deslizan de lado.
+- Últimos avisos de los guías.
 
 ### 🧳 Viajes
 - Crear un viaje con título, destino y fechas.
-- Unirse a un viaje con un **código de acceso** de 8 caracteres.
+- Unirse a un viaje con un **código de acceso** de 8 caracteres, que se copia con un toque para compartirlo.
+- Resumen del viaje de un vistazo: miembros, número de mensajes, número de fotos y tu saldo de gastos.
 - **Chat del grupo** por viaje (se actualiza cada pocos segundos).
 
 ### 📸 Galería de fotos
@@ -75,13 +94,31 @@ Llegan al móvil aunque la app esté cerrada:
 - Se abre a pantalla completa, como una app nativa.
 - Pantalla de aviso cuando no hay conexión.
 
+## 🎨 Diseño
+
+El diseño sigue un estilo **"atardecer acogedor"**: cálido y amable, pensado sobre todo para usarse desde el móvil.
+
+- **Paisaje ilustrado** (cielo de atardecer, sol y colinas) en la cabecera de cada pantalla y en el login.
+- Fondo crema, tarjetas blancas con sombras suaves y colores pastel para distinguir viajes y secciones.
+- Tipografía redondeada **Nunito**.
+- **Barra de navegación flotante** con forma de píldora: la pestaña activa muestra su nombre.
+- Pantallas de inicio de sesión y registro fijas, sin scroll, con el formulario translúcido sobre la ilustración.
+
+| Color | Uso |
+|---|---|
+| `#FCF6EE` crema | Fondo de la app |
+| `#0F766E` verde azulado | Botones y acciones principales |
+| `#FBE3D3` melocotón | Fechas y detalles |
+| `#DCEFE3` verde menta | Estados positivos ("Apuntado") |
+| `#FFF1C9` amarillo suave | Avisos y gastos |
+
 ## 🛠️ Tecnologías
 
 | Parte | Tecnología |
 |---|---|
 | Backend | **Laravel 13** (PHP 8.3+) |
 | Frontend | **Vue 3** + **Inertia.js** + TypeScript |
-| Estilos | Tailwind CSS |
+| Estilos | Tailwind CSS + tipografía Nunito |
 | Base de datos | MySQL / MariaDB |
 | Mapas | Leaflet + OpenStreetMap |
 | Notificaciones | Web Push (`minishlink/web-push`) + Service Worker |
@@ -242,9 +279,10 @@ app/
 └── Services/           # Notificador (envío de notificaciones push)
 database/migrations/    # Estructura de la base de datos
 resources/js/
-├── components/         # Mapa, fondo ilustrado, interruptor de notificaciones
-├── layouts/            # Diseño con barra de navegación inferior
+├── components/         # Mapa, paisaje de cabecera, fondo del login, interruptor de notificaciones
+├── layouts/            # Diseño con barra de navegación flotante
 └── pages/              # Pantallas de la app
+docs/capturas/          # Capturas de pantalla del README
 public/
 ├── manifest.webmanifest
 ├── sw.js               # Service worker (PWA y notificaciones)
