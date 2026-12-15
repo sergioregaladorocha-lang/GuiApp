@@ -43,7 +43,7 @@ function responder(id: number, estado: 'aceptado' | 'rechazado') {
             </div>
 
             <!-- Activar notificaciones push -->
-            <ActivarNotificaciones :clave-publica="vapid_public_key" />
+            <ActivarNotificaciones :clave-publica="vapid_public_key" ocultar-si-activado />
 
             <!-- Próxima excursión -->
             <Link

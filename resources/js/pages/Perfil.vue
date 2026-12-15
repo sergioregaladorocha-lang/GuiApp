@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActivarNotificaciones from '@/components/ActivarNotificaciones.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
@@ -18,6 +19,7 @@ const props = defineProps<{
     stats: { viajes: number; excursiones: number; guia: number };
     viajes: Viaje[];
     excursiones: Excursion[];
+    vapid_public_key: string | null;
 }>();
 
 const breadcrumbs = [{ title: 'Perfil', href: '/perfil' }];
@@ -156,6 +158,9 @@ const etiquetaViaje = { proximo: 'Próximo', en_curso: 'En curso', hecho: 'Hecho
                     <span v-if="guardado" class="text-sm font-medium text-teal-700">Guardado</span>
                 </div>
             </form>
+
+            <!-- Notificaciones de este dispositivo -->
+            <ActivarNotificaciones :clave-publica="vapid_public_key" />
 
             <!-- Contadores -->
             <div class="grid grid-cols-3 gap-2">

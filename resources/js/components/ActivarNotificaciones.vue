@@ -3,7 +3,8 @@
 import { router } from '@inertiajs/vue3';
 import { onMounted, ref } from 'vue';
 
-const props = defineProps<{ clavePublica: string | null }>();
+// ocultarSiActivado: en Inicio la tarjeta desaparece cuando ya están activadas
+const props = defineProps<{ clavePublica: string | null; ocultarSiActivado?: boolean }>();
 
 type Estado = 'cargando' | 'no-soportado' | 'instalar' | 'bloqueado' | 'desactivado' | 'activado';
 const estado = ref<Estado>('cargando');
@@ -97,7 +98,7 @@ function probar() {
 
 <template>
     <div
-        v-if="estado !== 'cargando' && estado !== 'no-soportado'"
+        v-if="estado !== 'cargando' && estado !== 'no-soportado' && !(ocultarSiActivado && estado === 'activado')"
         class="flex flex-col gap-3 rounded-2xl border bg-white p-4 dark:bg-neutral-900"
     >
         <div class="flex items-start gap-3">

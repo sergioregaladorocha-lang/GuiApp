@@ -64,6 +64,7 @@ class PerfilController extends Controller
             ],
             'viajes' => $viajes,
             'excursiones' => $excursiones,
+            'vapid_public_key' => config('webpush.public_key'),
         ]);
     }
 
